@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Скачать Kilka Client / Launcher</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            width: 100%;
+            max-width: 1000px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 60px;
+            min-height: 60px;
+        }
+
+        .header h1 {
+            color: #ff5722;
+            font-size: 32px;
+            text-align: center;
+            text-transform: lowercase;
+            letter-spacing: 1px;
+        }
+
+        .skin-btn {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 12px 24px;
+            border: 2px solid #ff5722;
+            background-color: transparent;
+            color: #ff5722;
+            font-weight: bold;
+            font-size: 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .skin-btn:hover {
+            background-color: #ff5722;
+            color: #121212;
+        }
+
+        .columns {
+            display: flex;
+            justify-content: center;
+            gap: 100px;
+            width: 100%;
+            max-width: 800px;
+            flex-wrap: wrap;
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 240px;
+        }
+
+        .column h2 {
+            color: #ff5722;
+            font-size: 22px;
+            margin-bottom: 20px;
+            text-transform: lowercase;
+            letter-spacing: 0.5px;
+        }
+
+        .version-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .version-btn {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 12px 18px;
+            border: 2px solid #ff5722;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 16px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .version-btn span.tag {
+            font-size: 12px;
+            color: #ff5722;
+            font-weight: bold;
+        }
+
+        .version-btn:hover {
+            background-color: #ff5722;
+            color: #121212;
+            transform: translateY(-2px);
+        }
+
+        .version-btn:hover span.tag {
+            color: #121212;
+        }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 1000;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            background: #181818;
+            border: 2px solid #ff5722;
+            border-radius: 12px;
+            padding: 20px;
+            width: 100%;
+            max-width: 980px;
+            max-height: 94vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-top h3 {
+            color: #ff5722;
+            font-size: 20px;
+            text-transform: lowercase;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: 1px solid #ff5722;
+            color: #ff5722;
+            border-radius: 6px;
+            padding: 6px 14px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .close-btn:hover {
+            background: #ff5722;
+            color: #121212;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .tool-btn {
+            background: #222;
+            color: #fff;
+            border: 1px solid #ff5722;
+            border-radius: 6px;
+            padding: 7px 12px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .tool-btn.active,
+        .tool-btn:hover {
+            background: #ff5722;
+            color: #121212;
+            font-weight: bold;
+        }
+
+        .editor-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .panel {
+            background: #121212;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .panel-title {
+            font-size: 13px;
+            color: #ff8a65;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .viewport-wrap {
+            position: relative;
+            width: 100%;
+            height: 390px;
+            background: radial-gradient(circle at center, #262626 0%, #101010 75%);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #2e2e2e;
+        }
+
+        #view3d {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: grab;
+        }
+
+        #view3d.dragging {
+            cursor: grabbing;
+        }
+
+        .parts-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .part-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #1d1d1d;
+            border: 1px solid #444;
+            border-radius: 6px;
+            padding: 5px 9px;
+            font-size: 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .part-toggle input {
+            accent-color: #ff5722;
+        }
+
+        .canvas-2d-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0d0d0d;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        #skinCanvas {
+            width: 384px;
+            height: 384px;
+            max-width: 100%;
+            aspect-ratio: 1 / 1;
+            image-rendering: pixelated;
+            cursor: crosshair;
+            border: 1px solid #383838;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 11px;
+            color: #bdbdbd;
+        }
+
+        .legend span::before {
+            content: "";
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            margin-right: 5px;
+            border-radius: 2px;
+            vertical-align: middle;
+        }
+
+        .lg-head::before { background: #ef5350; }
+        .lg-body::before { background: #42a5f5; }
+        .lg-arm::before { background: #ffca28; }
+        .lg-leg::before { background: #66bb6a; }
+        .lg-locked::before { background: #2c2c2c; border: 1px solid #666; }
+
+        .modal-hint {
+            font-size: 12px;
+            color: #bbbbbb;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 860px) {
+            .editor-grid {
+                grid-template-columns: 1fr;
+            }
+            .viewport-wrap {
+                height: 310px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            .skin-btn {
+                position: static;
+                transform: none;
+            }
+            .columns {
+                gap: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <h1>скачать kilka client/launcher</h1>
+        <button type="button" class="skin-btn" id="openSkinEditor">нарисовать скин</button>
+    </header>
+
+    <main class="columns">
+        <section class="column">
+            <h2>kilka launcher</h2>
+            <div class="version-list">
+                <a href="#download-launcher-2.0" class="version-btn">
+                    <span>версия 2.0</span>
+                    <span class="tag">NEW</span>
+                </a>
+                <a href="#download-launcher-1.9" class="version-btn">
+                    <span>версия 1.9</span>
+                </a>
+                <a href="#download-launcher-1.8" class="version-btn">
+                    <span>версия 1.8</span>
+                </a>
+                <a href="#download-launcher-1.5" class="version-btn">
+                    <span>версия 1.5</span>
+                </a>
+                <a href="#download-launcher-1.2" class="version-btn">
+                    <span>версия 1.2</span>
+                </a>
+                <a href="#download-launcher-1.0" class="version-btn">
+                    <span>версия 1.0</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="column">
+            <h2>kilka client</h2>
+            <div class="version-list">
+                <a href="#download-client-1.0.1" class="version-btn">
+                    <span>1.0.1</span>
+                    <span class="tag">NEW</span>
+                </a>
+                <a href="#download-client-1.0.0" class="version-btn">
+                    <span>1.0.0</span>
+                </a>
+                <a href="#download-client-0.0.9" class="version-btn">
+                    <span>0.0.9</span>
+                </a>
+                <a href="#download-client-0.0.8" class="version-btn">
+                    <span>0.0.8</span>
+                </a>
+                <a href="#download-client-0.0.7" class="version-btn">
+                    <span>0.0.7</span>
+                </a>
+                <a href="#download-client-0.0.6" class="version-btn">
+                    <span>0.0.6</span>
+                </a>
+                <a href="#download-client-0.0.5" class="version-btn">
+                    <span>0.0.5</span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal-backdrop" id="skinModal" aria-hidden="true">
+        <div class="modal">
+            <div class="modal-top">
+                <h3>3D редактор скина (64×64)</h3>
+                <button type="button" class="close-btn" id="closeSkinEditor">закрыть</button>
+            </div>
+
+            <div class="toolbar">
+                <input type="color" id="skinColor" value="#ff5722" title="Цвет кисти">
+                <button type="button" class="tool-btn active" data-tool="brush">кисть</button>
+                <button type="button" class="tool-btn" data-tool="fill">заливка</button>
+                <button type="button" class="tool-btn" data-tool="faceFill">залить сторону</button>
+                <button type="button" class="tool-btn" data-tool="eraser">ластик</button>
+                <button type="button" class="tool-btn" id="resetViewBtn">сброс 3D угла</button>
+                <button type="button" class="tool-btn" id="showAllPartsBtn">показать все</button>
+                <button type="button" class="tool-btn" id="clearSkinBtn">очистить скин</button>
+                <button type="button" class="tool-btn" id="downloadSkinBtn">скачать PNG</button>
+            </div>
+
+            <div class="editor-grid">
+                <div class="panel">
+                    <div class="panel-title">
+                        <span>3D модель (ЛКМ — рисовать, ПКМ или Shift+ЛКМ — крутить)</span>
+                        <span id="hoverInfo">часть: —</span>
+                    </div>
+                    <div class="viewport-wrap">
+                        <canvas id="view3d" width="520" height="390"></canvas>
+                    </div>
+                    <div class="parts-bar" id="partsToggles">
+                        <label class="part-toggle"><input type="checkbox" data-part="head" checked>голова</label>
+                        <label class="part-toggle"><input type="checkbox" data-part="body" checked>тело</label>
+                        <label class="part-toggle"><input type="checkbox" data-part="rightArm" checked>прав. рука</label>
+                        <label class="part-toggle"><input type="checkbox" data-part="leftArm" checked>лев. рука</label>
+                        <label class="part-toggle"><input type="checkbox" data-part="rightLeg" checked>прав. нога</label>
+                        <label class="part-toggle"><input type="checkbox" data-part="leftLeg" checked>лев. нога</label>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">
+                        <span>развёртка 64×64 (ограничена контуром скина)</span>
+                    </div>
+                    <div class="canvas-2d-wrap">
+                        <canvas id="skinCanvas" width="64" height="64"></canvas>
+                    </div>
+                    <div class="legend">
+                        <span class="lg-head">голова</span>
+                        <span class="lg-body">тело</span>
+                        <span class="lg-arm">руки</span>
+                        <span class="lg-leg">ноги</span>
+                        <span class="lg-locked">вне скина (заблокировано)</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="modal-hint">
+                <b>Залить сторону:</b> кликни по любой грани (например, по ноге в 3D или по зоне стороны на развёртке) — вся эта сторона закрасится целиком.
+                Чтобы дорисовать места соприкосновения, сними галочку с соседней части тела.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const SKIN_FACES = [
+            { part: 'head', face: 'top',    x: 8,  y: 0,  w: 8, h: 8, tint: '#ef5350' },
+            { part: 'head', face: 'bottom', x: 16, y: 0,  w: 8, h: 8, tint: '#ef5350' },
+            { part: 'head', face: 'right',  x: 0,  y: 8,  w: 8, h: 8, tint: '#ef5350' },
+            { part: 'head', face: 'front',  x: 8,  y: 8,  w: 8, h: 8, tint: '#ef5350' },
+            { part: 'head', face: 'left',   x: 16, y: 8,  w: 8, h: 8, tint: '#ef5350' },
+            { part: 'head', face: 'back',   x: 24, y: 8,  w: 8, h: 8, tint: '#ef5350' },
+
+            { part: 'body', face: 'top',    x: 20, y: 16, w: 8,  h: 4,  tint: '#42a5f5' },
+            { part: 'body', face: 'bottom', x: 28, y: 16, w: 8,  h: 4,  tint: '#42a5f5' },
+            { part: 'body', face: 'right',  x: 16, y: 20, w: 4,  h: 12, tint: '#42a5f5' },
+            { part: 'body', face: 'front',  x: 20, y: 20, w: 8,  h: 12, tint: '#42a5f5' },
+            { part: 'body', face: 'left',   x: 28, y: 20, w: 4,  h: 12, tint: '#42a5f5' },
+            { part: 'body', face: 'back',   x: 32, y: 20, w: 8,  h: 12, tint: '#42a5f5' },
+
+            { part: 'rightArm', face: 'top',    x: 44, y: 16, w: 4, h: 4,  tint: '#ffca28' },
+            { part: 'rightArm', face: 'bottom', x: 48, y: 16, w: 4, h: 4,  tint: '#ffca28' },
+            { part: 'rightArm', face: 'right',  x: 40, y: 20, w: 4, h: 12, tint: '#ffca28' },
+            { part: 'rightArm', face: 'front',  x: 44, y: 20, w: 4, h: 12, tint: '#ffca28' },
+            { part: 'rightArm', face: 'left',   x: 48, y: 20, w: 4, h: 12, tint: '#ffca28' },
+            { part: 'rightArm', face: 'back',   x: 52, y: 20, w: 4, h: 12, tint: '#ffca28' },
+
+            { part: 'leftArm', face: 'top',    x: 36, y: 48, w: 4, h: 4,  tint: '#ffca28' },
+            { part: 'leftArm', face: 'bottom', x: 40, y: 48, w: 4, h: 4,  tint: '#ffca28' },
+            { part: 'leftArm', face: 'right',  x: 32, y: 52, w: 4, h: 12, tint: '#ffca28' },
+            { part: 'leftArm', face: 'front',  x: 36, y: 52, w: 4, h: 12, tint: '#ffca28' },
+            { part: 'leftArm', face: 'left',   x: 40, y: 52, w: 4, h: 12, tint: '#ffca28' },
+            { part: 'leftArm', face: 'back',   x: 44, y: 52, w: 4, h: 12, tint: '#ffca28' },
+
+            { part: 'rightLeg', face: 'top',    x: 4,  y: 16, w: 4, h: 4,  tint: '#66bb6a' },
+            { part: 'rightLeg', face: 'bottom', x: 8,  y: 16, w: 4, h: 4,  tint: '#66bb6a' },
+            { part: 'rightLeg', face: 'right',  x: 0,  y: 20, w: 4, h: 12, tint: '#66bb6a' },
+            { part: 'rightLeg', face: 'front',  x: 4,  y: 20, w: 4, h: 12, tint: '#66bb6a' },
+            { part: 'rightLeg', face: 'left',   x: 8,  y: 20, w: 4, h: 12, tint: '#66bb6a' },
+            { part: 'rightLeg', face: 'back',   x: 12, y: 20, w: 4, h: 12, tint: '#66bb6a' },
+
+            { part: 'leftLeg', face: 'top',    x: 20, y: 48, w: 4, h: 4,  tint: '#66bb6a' },
+            { part: 'leftLeg', face: 'bottom', x: 24, y: 48, w: 4, h: 4,  tint: '#66bb6a' },
+            { part: 'leftLeg', face: 'right',  x: 16, y: 52, w: 4, h: 12, tint: '#66bb6a' },
+            { part: 'leftLeg', face: 'front',  x: 20, y: 52, w: 4, h: 12, tint: '#66bb6a' },
+            { part: 'leftLeg', face: 'left',   x: 24, y: 52, w: 4, h: 12, tint: '#66bb6a' },
+            { part: 'leftLeg', face: 'back',   x: 28, y: 52, w: 4, h: 12, tint: '#66bb6a' }
+        ];
+
+        const pixelMeta = Array.from({ length: 64 }, () => Array(64).fill(null));
+        for (const f of SKIN_FACES) {
+            for (let py = f.y; py < f.y + f.h; py++) {
+                for (let px = f.x; px < f.x + f.w; px++) {
+                    pixelMeta[py][px] = f;
+                }
+            }
+        }
+
+        const skinCanvas = document.getElementById('skinCanvas');
+        const skinCtx = skinCanvas.getContext('2d');
+        const skinData = skinCtx.createImageData(64, 64);
+
+        const partsVisible = {
+            head: true,
+            body: true,
+            rightArm: true,
+            leftArm: true,
+            rightLeg: true,
+            leftLeg: true
+        };
+
+        let currentTool = 'brush';
+        const colorInput = document.getElementById('skinColor');
+        const hoverInfo = document.getElementById('hoverInfo');
+
+        function hexToRgb(hex) {
+            const clean = hex.replace('#', '');
+            return [
+                parseInt(clean.slice(0, 2), 16),
+                parseInt(clean.slice(2, 4), 16),
+                parseInt(clean.slice(4, 6), 16)
+            ];
+        }
+
+        function setPixel(x, y, hex, alpha = 255) {
+            if (x < 0 || x >= 64 || y < 0 || y >= 64) return;
+            const meta = pixelMeta[y][x];
+            if (!meta || !partsVisible[meta.part]) return;
+            const idx = (y * 64 + x) * 4;
+            const [r, g, b] = hexToRgb(hex);
+            skinData.data[idx] = r;
+            skinData.data[idx + 1] = g;
+            skinData.data[idx + 2] = b;
+            skinData.data[idx + 3] = alpha;
+        }
+
+        function erasePixel(x, y) {
+            if (x < 0 || x >= 64 || y < 0 || y >= 64) return;
+            const meta = pixelMeta[y][x];
+            if (!meta || !partsVisible[meta.part]) return;
+            const idx = (y * 64 + x) * 4;
+            skinData.data[idx + 3] = 0;
+        }
+
+        function fillFace(meta, hex) {
+            if (!meta || !partsVisible[meta.part]) return;
+            for (let py = meta.y; py < meta.y + meta.h; py++) {
+                for (let px = meta.x; px < meta.x + meta.w; px++) {
+                    setPixel(px, py, hex, 255);
+                }
+            }
+        }
+
+        function floodFillInFace(startX, startY, hex) {
+            const meta = pixelMeta[startY]?.[startX];
+            if (!meta || !partsVisible[meta.part]) return;
+
+            const idx0 = (startY * 64 + startX) * 4;
+            const target = [
+                skinData.data[idx0],
+                skinData.data[idx0 + 1],
+                skinData.data[idx0 + 2],
+                skinData.data[idx0 + 3]
+            ];
+            const [nr, ng, nb] = hexToRgb(hex);
+            if (target[3] === 255 && target[0] === nr && target[1] === ng && target[2] === nb) return;
+
+            const minX = meta.x, maxX = meta.x + meta.w - 1;
+            const minY = meta.y, maxY = meta.y + meta.h - 1;
+            const visited = new Set();
+            const queue = [[startX, startY]];
+
+            while (queue.length) {
+                const [x, y] = queue.shift();
+                const key = `${x},${y}`;
+                if (visited.has(key)) continue;
+                visited.add(key);
+
+                if (x < minX || x > maxX || y < minY || y > maxY) continue;
+                const i = (y * 64 + x) * 4;
+                if (
+                    skinData.data[i] !== target[0] ||
+                    skinData.data[i + 1] !== target[1] ||
+                    skinData.data[i + 2] !== target[2] ||
+                    skinData.data[i + 3] !== target[3]
+                ) continue;
+
+                skinData.data[i] = nr;
+                skinData.data[i + 1] = ng;
+                skinData.data[i + 2] = nb;
+                skinData.data[i + 3] = 255;
+
+                queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+            }
+        }
+
+        function applyToolAt(x, y, forceFaceFill = false) {
+            const meta = pixelMeta[y]?.[x];
+            if (!meta || !partsVisible[meta.part]) return;
+
+            if (forceFaceFill || currentTool === 'faceFill') {
+                fillFace(meta, colorInput.value);
+            } else if (currentTool === 'fill') {
+                floodFillInFace(x, y, colorInput.value);
+            } else if (currentTool === 'eraser') {
+                erasePixel(x, y);
+            } else {
+                setPixel(x, y, colorInput.value, 255);
+            }
+            renderAll();
+        }
+
+        function render2D() {
+            skinCtx.clearRect(0, 0, 64, 64);
+            skinCtx.fillStyle = '#1c1c1c';
+            skinCtx.fillRect(0, 0, 64, 64);
+
+            for (const f of SKIN_FACES) {
+                skinCtx.fillStyle = partsVisible[f.part] ? `${f.tint}22` : '#141414';
+                skinCtx.fillRect(f.x, f.y, f.w, f.h);
+            }
+
+            const temp = document.createElement('canvas');
+            temp.width = 64;
+            temp.height = 64;
+            temp.getContext('2d').putImageData(skinData, 0, 0);
+            skinCtx.drawImage(temp, 0, 0);
+
+            skinCtx.lineWidth = 0.25;
+            for (const f of SKIN_FACES) {
+                skinCtx.strokeStyle = partsVisible[f.part] ? f.tint : '#444';
+                skinCtx.strokeRect(f.x + 0.125, f.y + 0.125, f.w - 0.25, f.h - 0.25);
+            }
+        }
+
+        const view3d = document.getElementById('view3d');
+        const ctx3d = view3d.getContext('2d');
+
+        let rotX = -0.22;
+        let rotY = 0.35;
+        let zoom = 14.5;
+
+        const BOXES = [
+            { part: 'head',     cx: 0,    cy: -10, cz: 0, w: 8, h: 8,  d: 8,
+              faces: {
+                  top:    { x: 8,  y: 0,  w: 8, h: 8 },
+                  bottom: { x: 16, y: 0,  w: 8, h: 8 },
+                  right:  { x: 0,  y: 8,  w: 8, h: 8 },
+                  front:  { x: 8,  y: 8,  w: 8, h: 8 },
+                  left:   { x: 16, y: 8,  w: 8, h: 8 },
+                  back:   { x: 24, y: 8,  w: 8, h: 8 }
+              }
+            },
+            { part: 'body',     cx: 0,    cy: 0,   cz: 0, w: 8, h: 12, d: 4,
+              faces: {
+                  top:    { x: 20, y: 16, w: 8, h: 4 },
+                  bottom: { x: 28, y: 16, w: 8, h: 4 },
+                  right:  { x: 16, y: 20, w: 4, h: 12 },
+                  front:  { x: 20, y: 20, w: 8, h: 12 },
+                  left:   { x: 28, y: 20, w: 4, h: 12 },
+                  back:   { x: 32, y: 20, w: 8, h: 12 }
+              }
+            },
+            { part: 'rightArm', cx: -6,   cy: 0,   cz: 0, w: 4, h: 12, d: 4,
+              faces: {
+                  top:    { x: 44, y: 16, w: 4, h: 4 },
+                  bottom: { x: 48, y: 16, w: 4, h: 4 },
+                  right:  { x: 40, y: 20, w: 4, h: 12 },
+                  front:  { x: 44, y: 20, w: 4, h: 12 },
+                  left:   { x: 48, y: 20, w: 4, h: 12 },
+                  back:   { x: 52, y: 20, w: 4, h: 12 }
+              }
+            },
+            { part: 'leftArm',  cx: 6,    cy: 0,   cz: 0, w: 4, h: 12, d: 4,
+              faces: {
+                  top:    { x: 36, y: 48, w: 4, h: 4 },
+                  bottom: { x: 40, y: 48, w: 4, h: 4 },
+                  right:  { x: 32, y: 52, w: 4, h: 12 },
+                  front:  { x: 36, y: 52, w: 4, h: 12 },
+                  left:   { x: 40, y: 52, w: 4, h: 12 },
+                  back:   { x: 44, y: 52, w: 4, h: 12 }
+              }
+            },
+            { part: 'rightLeg', cx: -2,   cy: 12,  cz: 0, w: 4, h: 12, d: 4,
+              faces: {
+                  top:    { x: 4,  y: 16, w: 4, h: 4 },
+                  bottom: { x: 8,  y: 16, w: 4, h: 4 },
+                  right:  { x: 0,  y: 20, w: 4, h: 12 },
+                  front:  { x: 4,  y: 20, w: 4, h: 12 },
+                  left:   { x: 8,  y: 20, w: 4, h: 12 },
+                  back:   { x: 12, y: 20, w: 4, h: 12 }
+              }
+            },
+            { part: 'leftLeg',  cx: 2,    cy: 12,  cz: 0, w: 4, h: 12, d: 4,
+              faces: {
+                  top:    { x: 20, y: 48, w: 4, h: 4 },
+                  bottom: { x: 24, y: 48, w: 4, h: 4 },
+                  right:  { x: 16, y: 52, w: 4, h: 12 },
+                  front:  { x: 20, y: 52, w: 4, h: 12 },
+                  left:   { x: 24, y: 52, w: 4, h: 12 },
+                  back:   { x: 28, y: 52, w: 4, h: 12 }
+              }
+            }
+        ];
+
+        function rotatePoint(x, y, z) {
+            const cy = Math.cos(rotY), sy = Math.sin(rotY);
+            const x1 = x * cy + z * sy;
+            const z1 = -x * sy + z * cy;
+            const cx = Math.cos(rotX), sx = Math.sin(rotX);
+            const y2 = y * cx - z1 * sx;
+            const z2 = y * sx + z1 * cx;
+            return { x: x1, y: y2, z: z2 };
+        }
+
+        function project(p) {
+            const dist = 58;
+            const scale = (dist / (dist + p.z)) * zoom;
+            return {
+                x: view3d.width / 2 + p.x * scale,
+                y: view3d.height / 2 + p.y * scale,
+                z: p.z
+            };
+        }
+
+        function buildQuads() {
+            const quads = [];
+            for (const b of BOXES) {
+                if (!partsVisible[b.part]) continue;
+                const hx = b.w / 2, hy = b.h / 2, hz = b.d / 2;
+                const corners = {
+                    ltn: [b.cx - hx, b.cy - hy, b.cz + hz],
+                    rtn: [b.cx + hx, b.cy - hy, b.cz + hz],
+                    rbn: [b.cx + hx, b.cy + hy, b.cz + hz],
+                    lbn: [b.cx - hx, b.cy + hy, b.cz + hz],
+                    ltf: [b.cx - hx, b.cy - hy, b.cz - hz],
+                    rtf: [b.cx + hx, b.cy - hy, b.cz - hz],
+                    rbf: [b.cx + hx, b.cy + hy, b.cz - hz],
+                    lbf: [b.cx - hx, b.cy + hy, b.cz - hz]
+                };
+
+                const defs = [
+                    { name: 'front',  pts: ['ltn', 'rtn', 'rbn', 'lbn'], shade: 1.0 },
+                    { name: 'back',   pts: ['rtf', 'ltf', 'lbf', 'rbf'], shade: 0.78 },
+                    { name: 'right',  pts: ['ltf', 'ltn', 'lbn', 'lbf'], shade: 0.88 },
+                    { name: 'left',   pts: ['rtn', 'rtf', 'rbf', 'rbn'], shade: 0.88 },
+                    { name: 'top',    pts: ['ltf', 'rtf', 'rtn', 'ltn'], shade: 1.06 },
+                    { name: 'bottom', pts: ['lbn', 'rbn', 'rbf', 'lbf'], shade: 0.65 }
+                ];
+
+                for (const d of defs) {
+                    const worldPts = d.pts.map(k => {
+                        const [px, py, pz] = corners[k];
+                        return rotatePoint(px, py, pz);
+                    });
+
+                    const ux = worldPts[1].x - worldPts[0].x;
+                    const uy = worldPts[1].y - worldPts[0].y;
+                    const vx = worldPts[3].x - worldPts[0].x;
+                    const vy = worldPts[3].y - worldPts[0].y;
+                    const nz = ux * vy - uy * vx;
+                    if (nz >= 0) continue;
+
+                    const projPts = worldPts.map(project);
+                    const avgZ = worldPts.reduce((s, p) => s + p.z, 0) / 4;
+                    quads.push({
+                        part: b.part,
+                        face: d.name,
+                        rect: b.faces[d.name],
+                        projPts,
+                        avgZ,
+                        shade: d.shade
+                    });
+                }
+            }
+            quads.sort((a, b) => b.avgZ - a.avgZ);
+            return quads;
+        }
+
+        function pointInQuad(px, py, pts) {
+            let sign = 0;
+            for (let i = 0; i < 4; i++) {
+                const a = pts[i];
+                const b = pts[(i + 1) % 4];
+                const cross = (b.x - a.x) * (py - a.y) - (b.y - a.y) * (px - a.x);
+                if (cross !== 0) {
+                    const s = cross > 0 ? 1 : -1;
+                    if (sign === 0) sign = s;
+                    else if (sign !== s) return false;
+                }
+            }
+            return true;
+        }
+
+        function drawSubdividedQuad(quad) {
+            const { rect, projPts, shade } = quad;
+            const [p0, p1, p2, p3] = projPts;
+
+            for (let ty = 0; ty < rect.h; ty++) {
+                const v0 = ty / rect.h;
+                const v1 = (ty + 1) / rect.h;
+                for (let tx = 0; tx < rect.w; tx++) {
+                    const u0 = tx / rect.w;
+                    const u1 = (tx + 1) / rect.w;
+
+                    const bilerp = (u, v) => {
+                        const topX = p0.x + (p1.x - p0.x) * u;
+                        const topY = p0.y + (p1.y - p0.y) * u;
+                        const botX = p3.x + (p2.x - p3.x) * u;
+                        const botY = p3.y + (p2.y - p3.y) * u;
+                        return {
+                            x: topX + (botX - topX) * v,
+                            y: topY + (botY - topY) * v
+                        };
+                    };
+
+                    const q0 = bilerp(u0, v0);
+                    const q1 = bilerp(u1, v0);
+                    const q2 = bilerp(u1, v1);
+                    const q3 = bilerp(u0, v1);
+
+                    const px = rect.x + tx;
+                    const py = rect.y + ty;
+                    const idx = (py * 64 + px) * 4;
+                    const a = skinData.data[idx + 3];
+
+                    ctx3d.beginPath();
+                    ctx3d.moveTo(q0.x, q0.y);
+                    ctx3d.lineTo(q1.x, q1.y);
+                    ctx3d.lineTo(q2.x, q2.y);
+                    ctx3d.lineTo(q3.x, q3.y);
+                    ctx3d.closePath();
+
+                    if (a > 0) {
+                        const r = Math.min(255, Math.round(skinData.data[idx] * shade));
+                        const g = Math.min(255, Math.round(skinData.data[idx + 1] * shade));
+                        const b = Math.min(255, Math.round(skinData.data[idx + 2] * shade));
+                        ctx3d.fillStyle = `rgb(${r},${g},${b})`;
+                        ctx3d.fill();
+                    } else {
+                        ctx3d.fillStyle = `rgba(255,255,255,${0.06 * shade})`;
+                        ctx3d.fill();
+                    }
+                    ctx3d.strokeStyle = 'rgba(0,0,0,0.22)';
+                    ctx3d.lineWidth = 0.6;
+                    ctx3d.stroke();
+                }
+            }
+        }
+
+        let lastQuads = [];
+        function render3D() {
+            ctx3d.clearRect(0, 0, view3d.width, view3d.height);
+            lastQuads = buildQuads();
+            for (const q of lastQuads) {
+                drawSubdividedQuad(q);
+            }
+        }
+
+        function renderAll() {
+            render2D();
+            render3D();
+        }
+
+        function hitTest3D(clientX, clientY) {
+            const r = view3d.getBoundingClientRect();
+            const sx = (clientX - r.left) * (view3d.width / r.width);
+            const sy = (clientY - r.top) * (view3d.height / r.height);
+
+            for (let i = lastQuads.length - 1; i >= 0; i--) {
+                const q = lastQuads[i];
+                if (!pointInQuad(sx, sy, q.projPts)) continue;
+                const { rect, projPts } = q;
+                const [p0, p1, p2, p3] = projPts;
+
+                let bestTx = 0, bestTy = 0, bestDist = Infinity;
+                for (let ty = 0; ty < rect.h; ty++) {
+                    const v = (ty + 0.5) / rect.h;
+                    for (let tx = 0; tx < rect.w; tx++) {
+                        const u = (tx + 0.5) / rect.w;
+                        const topX = p0.x + (p1.x - p0.x) * u;
+                        const topY = p0.y + (p1.y - p0.y) * u;
+                        const botX = p3.x + (p2.x - p3.x) * u;
+                        const botY = p3.y + (p2.y - p3.y) * u;
+                        const cx = topX + (botX - topX) * v;
+                        const cy = topY + (botY - topY) * v;
+                        const dist = (cx - sx) ** 2 + (cy - sy) ** 2;
+                        if (dist < bestDist) {
+                            bestDist = dist;
+                            bestTx = tx;
+                            bestTy = ty;
+                        }
+                    }
+                }
+                return {
+                    part: q.part,
+                    face: q.face,
+                    x: rect.x + bestTx,
+                    y: rect.y + bestTy
+                };
+            }
+            return null;
+        }
+
+        const modal = document.getElementById('skinModal');
+        document.getElementById('openSkinEditor').addEventListener('click', () => {
+            modal.classList.add('open');
+            modal.setAttribute('aria-hidden', 'false');
+            renderAll();
+        });
+        document.getElementById('closeSkinEditor').addEventListener('click', () => {
+            modal.classList.remove('open');
+            modal.setAttribute('aria-hidden', 'true');
+        });
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('open');
+                modal.setAttribute('aria-hidden', 'true');
+            }
+        });
+
+        document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentTool = btn.dataset.tool;
+                document.querySelectorAll('.tool-btn[data-tool]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        document.getElementById('resetViewBtn').addEventListener('click', () => {
+            rotX = -0.22;
+            rotY = 0.35;
+            zoom = 14.5;
+            render3D();
+        });
+
+        document.getElementById('showAllPartsBtn').addEventListener('click', () => {
+            Object.keys(partsVisible).forEach(k => partsVisible[k] = true);
+            document.querySelectorAll('#partsToggles input').forEach(inp => inp.checked = true);
+            renderAll();
+        });
+
+        document.querySelectorAll('#partsToggles input').forEach(inp => {
+            inp.addEventListener('change', () => {
+                partsVisible[inp.dataset.part] = inp.checked;
+                renderAll();
+            });
+        });
+
+        document.getElementById('clearSkinBtn').addEventListener('click', () => {
+            skinData.data.fill(0);
+            renderAll();
+        });
+
+        document.getElementById('downloadSkinBtn').addEventListener('click', () => {
+            const out = document.createElement('canvas');
+            out.width = 64;
+            out.height = 64;
+            out.getContext('2d').putImageData(skinData, 0, 0);
+            const link = document.createElement('a');
+            link.download = 'kilka-skin.png';
+            link.href = out.toDataURL('image/png');
+            link.click();
+        });
+
+        let draw2dActive = false;
+        function get2dCoords(e) {
+            const r = skinCanvas.getBoundingClientRect();
+            return {
+                x: Math.floor(((e.clientX - r.left) / r.width) * 64),
+                y: Math.floor(((e.clientY - r.top) / r.height) * 64)
+            };
+        }
+        skinCanvas.addEventListener('pointerdown', (e) => {
+            draw2dActive = true;
+            skinCanvas.setPointerCapture(e.pointerId);
+            const { x, y } = get2dCoords(e);
+            applyToolAt(x, y);
+        });
+        skinCanvas.addEventListener('pointermove', (e) => {
+            const { x, y } = get2dCoords(e);
+            const meta = pixelMeta[y]?.[x];
+            hoverInfo.textContent = meta ? `часть: ${meta.part} (${meta.face})` : 'часть: вне скина';
+            if (!draw2dActive || currentTool === 'fill' || currentTool === 'faceFill') return;
+            applyToolAt(x, y);
+        });
+        skinCanvas.addEventListener('pointerup', () => draw2dActive = false);
+        skinCanvas.addEventListener('pointercancel', () => draw2dActive = false);
+
+        let mode3d = null;
+        let lastMouse = { x: 0, y: 0 };
+
+        view3d.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        view3d.addEventListener('pointerdown', (e) => {
+            lastMouse = { x: e.clientX, y: e.clientY };
+            if (e.button === 2 || e.shiftKey) {
+                mode3d = 'orbit';
+                view3d.classList.add('dragging');
+            } else {
+                mode3d = 'paint';
+                const hit = hitTest3D(e.clientX, e.clientY);
+                if (hit) applyToolAt(hit.x, hit.y);
+            }
+            view3d.setPointerCapture(e.pointerId);
+        });
+
+        view3d.addEventListener('pointermove', (e) => {
+            const hit = hitTest3D(e.clientX, e.clientY);
+            hoverInfo.textContent = hit ? `часть: ${hit.part} (${hit.face})` : 'часть: —';
+
+            if (!mode3d) return;
+            if (mode3d === 'orbit') {
+                const dx = e.clientX - lastMouse.x;
+                const dy = e.clientY - lastMouse.y;
+                rotY -= dx * 0.012;
+                rotX = Math.max(-1.4, Math.min(1.4, rotX + dy * 0.012));
+                lastMouse = { x: e.clientX, y: e.clientY };
+                render3D();
+            } else if (mode3d === 'paint' && currentTool !== 'fill' && currentTool !== 'faceFill') {
+                if (hit) applyToolAt(hit.x, hit.y);
+            }
+        });
+
+        view3d.addEventListener('pointerup', () => {
+            mode3d = null;
+            view3d.classList.remove('dragging');
+        });
+        view3d.addEventListener('pointercancel', () => {
+            mode3d = null;
+            view3d.classList.remove('dragging');
+        });
+
+        view3d.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            zoom = Math.max(8, Math.min(26, zoom - e.deltaY * 0.01));
+            render3D();
+        }, { passive: false });
+
+        renderAll();
+    </script>
+
+</body>
+</html>
